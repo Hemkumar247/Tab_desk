@@ -89,7 +89,11 @@ def main():
     if "--autostart" in args or "--no-autostart" in args:
         print(autostart("--autostart" in args))
     elif sys.stdin.isatty():
-        print(autostart(input("Start TabDesk when you sign in? (y/n) ").strip().lower().startswith("y")))
+        try:
+            yes = input("Start TabDesk when you sign in? (y/n) ").strip().lower().startswith("y")
+        except EOFError:  # nobody there to answer
+            yes = False
+        print(autostart(yes))
     print("OpenCode needs no setup: its requests are picked up while its background service runs.")
     if "--start" in args:
         if not running():
