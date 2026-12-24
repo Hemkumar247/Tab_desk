@@ -1,39 +1,37 @@
 # Handoff
 
-Resume point for the Mac Dock app and the tablet show switches. The live checkout was returned to `main` after this branch was saved. This branch is the place to continue.
+Packed up on 2026-12-24. The Mac install was removed after this branch was pushed. GitHub is the copy to start from.
 
-## Start here
+Branch: `mac-app` on https://github.com/Hemkumar247/Tab_desk
+
+`main` is the stock app. This branch adds the Mac Dock app, the Grok row on the Agents card, and the show-on-tablet switches.
+
+## Start again
 
 ```sh
+git clone -b mac-app https://github.com/Hemkumar247/Tab_desk.git ~/Downloads/tabdesk
 cd ~/Downloads/tabdesk
-git checkout mac-app
+sh setup.sh --no-autostart
 sh mac/build.sh
-# Then turn the Dock app switch off and on, so the server reloads this branch.
 ```
 
-`sh mac/build.sh` compiles `mac/main.swift` and installs `~/Applications/TabDesk.app`. Quit the running TabDesk window first if the install says the app is in use.
+`config.json` is not in git. Setup creates a new PIN and hook token. Pair the tablet again from http://127.0.0.1:8765/pair . The old pairing on the Galaxy Tab 4 will say it needs pairing again.
 
-The server that the tablet talks to is `~/Downloads/tabdesk/server.py` on port 8765. The older copy in `~/TabDesk` must not be the process listening on that port. Login autostart is off.
+`sh mac/build.sh` installs `~/Applications/TabDesk.app`. The top switch starts and stops `server.py`. The tablet shows Connected or Not reachable to match. Quit does not change the switch.
+
+`mac/main.swift` has the project path set to `/Users/hemkumar/Downloads/tabdesk`. Change `root` if the clone lives somewhere else, then build again.
+
+Turn the Dock switch off and on after a code change so the server reloads.
 
 ## What this branch adds
 
-- `mac/`: Dock app. The top switch starts and stops the server. The tablet shows Connected or Not reachable to match. Quit does not change the switch.
-- Show on the tablet: weather, calendar, now playing, shortcuts, Grok session, recent files, and finished work. The Mac app reads and writes `http://127.0.0.1:8765/api/show`. Flags are stored in `config.json` under `extras.show`. Missing flags mean on.
+- `mac/`: Dock app, plus Show on the tablet for weather, calendar, now playing, shortcuts, the Grok session, recent files, and finished work. The app reads and writes `http://127.0.0.1:8765/api/show`. Flags live in `config.json` under `extras.show`. Missing flags mean on.
 - `link.py` `grok_loop`: the newest `~/.grok/sessions/*/*/summary.json` touched in the last 30 minutes is one Agents event, id `grok-live`.
-- `.gitignore` ignores `tabdesk.log` and `mac/TabDesk.app/`.
 
-The installed tablet always draws the clock, Agents, system, files, and music cards. The switches only clear details that app already leaves blank. A new card needs a new tablet build, and USB install does not work on this Galaxy Tab 4 (Android 4.4, no wireless debugging).
+The installed tablet always draws the clock, Agents, system, files, and music cards. The switches only clear details that app already leaves blank. A new card needs a new tablet build. USB install does not work on this Galaxy Tab 4 (SM-T231, Android 4.4, no wireless debugging).
 
-## While you were away
+## Left on the Mac
 
-The working tree on this Mac was switched back to `main`, and the Dock app was rebuilt as the on/off switch only. The tablet is on stock TabDesk again: no show switches, and no Grok row, until you check out this branch and restart the server.
+Nothing for this project. Removed the Downloads clone, `~/TabDesk`, `~/TabDesk.zip`, the Dock app, the Dock icon, the server on port 8765, and the TabDesk entries in Claude Code settings. Homebrew Python and the Android SDK were left in place.
 
-`config.json`, `venv/`, and `tabdesk.log` stay on disk and are not in git. Do not commit them. Do not print the PIN, device keys, or hook token.
-
-Claude Code’s status line was pointed at `~/Downloads/tabdesk/notify.py`. Leave that path if this folder stays the live install.
-
-## Checks
-
-- `~/Applications/TabDesk.app` is the Dock app.
-- Server log: `~/Downloads/tabdesk/tabdesk.log`. Healthy lines are `TabDesk on http://127.0.0.1:8765` and the Mac’s Wi-Fi address on the same port.
-- Tablet: Galaxy Tab 4 SM-T231, already paired, same Wi-Fi as this Mac.
+Do not commit `config.json`, `venv/`, or `tabdesk.log`. Do not print the PIN, device keys, or hook token.
