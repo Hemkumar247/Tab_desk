@@ -99,7 +99,7 @@ jobs:
           Invoke-WebRequest $url -OutFile TabDesk.zip
           Expand-Archive TabDesk.zip $HOME
           cmd /c "`"$HOME\TabDesk\Setup.cmd`" < nul"
-          python tests/smoke.py $HOME/TabDesk
+          py -3 tests/smoke.py $HOME/TabDesk  # the Python that Setup.cmd uses
       - name: Mac and Linux, the line from the README
         if: runner.os != 'Windows'
         run: |
