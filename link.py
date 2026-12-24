@@ -64,6 +64,19 @@ def wake_up():
     wake["n"] += 1
 
 
+def shown_events(items, on):
+    """Agents card rows the tablet is allowed to see. Permission requests are separate."""
+    out = []
+    for e in items:
+        grok = e.get("id") == "grok-live"
+        if grok and not on.get("grok", True):
+            continue
+        if not grok and not on.get("finished", True):
+            continue
+        out.append(e)
+    return out
+
+
 def add_event(app_name, cwd, text):
     events.append({"id": secrets.token_hex(6), "app": app_name, "project": re.split(r"[\\/]", cwd.rstrip("\\/"))[-1] or cwd,
                    "text": " ".join(text.split())[:300], "at": int(time.time())})
@@ -146,6 +159,45 @@ def oc_loop(pending):
                             q["answer"] = None
         except (OSError, ValueError, KeyError, AttributeError, TypeError):
             clear()  # OpenCode is not running or restarting
+            time.sleep(4)
+
+
+def grok_loop():
+    """The tablet's Agents card only lists permission requests and events. A live Grok
+    session is published as one event so that card shows it."""
+    home = Path.home() / ".grok" / "sessions"
+    eid = "grok-live"
+    while True:
+        time.sleep(2)
+        try:
+            best = None
+            if home.is_dir():
+                for summary in home.glob("*/*/summary.json"):
+                    try:
+                        mtime = summary.stat().st_mtime
+                    except OSError:
+                        continue
+                    if best is None or mtime > best[0]:
+                        best = (mtime, summary)
+            fresh = best is not None and time.time() - best[0] < 30 * 60
+            if not fresh:
+                if any(e.get("id") == eid for e in events):
+                    events[:] = [e for e in events if e.get("id") != eid]
+                continue
+            d = json.loads(best[1].read_text(encoding="utf-8"))
+            title = str(d.get("generated_title") or d.get("session_summary") or "Grok session")[:80]
+            last = str(d.get("last_turn_summary") or "").strip()[:180]
+            text = (title + (". " + last if last else ""))[:300]
+            current = next((e for e in events if e.get("id") == eid), None)
+            now = int(time.time())
+            # Refresh the timestamp so this session stays one of the two rows the Agents card shows.
+            if current and current.get("text") == text and current.get("project") == "Grok" and now - int(current.get("at") or 0) < 20:
+                continue
+            if current:
+                events.remove(current)
+            events.append({"id": eid, "app": "Alert", "project": "Grok", "text": text, "at": now})
+            del events[:-20]
+        except (OSError, ValueError, TypeError):
             time.sleep(4)
 
 
@@ -323,8 +375,9 @@ def attach(app, srv):
         for q in list(pending.values()):
             if not q["answer"]:
                 cards.append({k: q[k] for k in ("id", "app", "tool", "cwd", "detail", "ask") if k in q})
-        return {"app": APP, "wake": wake["n"], "now": extras.live["now"], "usage": extras.usage_line(), "weather": extras.live["weather"],
-                "agenda": [e for e in extras.live["agenda"] if e[1] or e[0] > time.time() - 900], "shortcuts": extras.shortcuts(cfg), "running": sorted(extras.running), "pc": PC, "files": [f["name"] for f in srv.list_files()][:6], "events": events[-8:],
+        on = extras.shown(cfg)
+        return {"app": APP, "wake": wake["n"], "now": extras.live["now"] if on["now"] else None, "usage": extras.usage_line(), "weather": extras.live["weather"] if on["weather"] else None,
+                "agenda": [e for e in extras.live["agenda"] if e[1] or e[0] > time.time() - 900] if on["calendar"] else [], "shortcuts": extras.shortcuts(cfg) if on["shortcuts"] else [], "running": sorted(extras.running), "pc": PC, "files": [f["name"] for f in srv.list_files()][:6] if on["files"] else [], "events": shown_events(events[-8:], on),
                 "pending": cards}
 
     @app.get("/dev/state")
@@ -425,4 +478,5 @@ def attach(app, srv):
         return {}
 
     threading.Thread(target=oc_loop, args=(pending,), daemon=True).start()
+    threading.Thread(target=grok_loop, daemon=True).start()
     threading.Thread(target=discovery_loop, args=(cfg,), daemon=True).start()

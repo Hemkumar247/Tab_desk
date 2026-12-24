@@ -61,7 +61,7 @@ def pin_ok(pin):
 
 FILES_ONLY = hmac.new(CFG["secret"].encode(), b"files" + CFG["pin"].encode(), hashlib.sha256).hexdigest()  # QR guests: files, nothing else
 FILE_PATHS = ("/files", "/api/files", "/api/upload/", "/api/delete/", "/view/", "/page/", "/raw/", "/icon/", "/api/wake")
-LOCAL = ("/pair", "/qr.svg", "/settings", "/api/join/", "/api/settings", "/api/unpair/")  # only in a browser on this computer
+LOCAL = ("/pair", "/qr.svg", "/settings", "/api/join/", "/api/settings", "/api/show", "/api/unpair/")  # only in a browser on this computer
 
 
 def here(req):
@@ -576,6 +576,21 @@ async def save_settings(req: Request):
     save_config()
     extras.poke.set()
     return {}
+
+
+@app.get("/api/show")
+async def get_show():
+    return extras.shown(CFG)
+
+
+@app.post("/api/show")
+async def save_show(req: Request):
+    try:
+        flags = extras.apply_show(CFG, json.loads((await req.body())[:2000]))
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e)[:200])
+    save_config()
+    return flags
 
 
 link.attach(app, sys.modules[__name__])

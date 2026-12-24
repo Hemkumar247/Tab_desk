@@ -109,6 +109,30 @@ def usage_line():
     return "Claude " + ", ".join(parts) if parts else ""
 
 
+# Pieces the installed tablet already hides when the server sends them empty.
+SHOW = ("weather", "calendar", "now", "shortcuts", "grok", "files", "finished")
+
+
+def shown(cfg):
+    raw = (cfg.get("extras") or {}).get("show")
+    raw = raw if isinstance(raw, dict) else {}
+    return {k: raw[k] if isinstance(raw.get(k), bool) else True for k in SHOW}
+
+
+def apply_show(cfg, incoming):
+    if not isinstance(incoming, dict):
+        raise ValueError("Expected the switches")
+    cur = shown(cfg)
+    for k in SHOW:
+        if k not in incoming:
+            continue
+        if not isinstance(incoming[k], bool):
+            raise ValueError("A switch must be on or off")
+        cur[k] = incoming[k]
+    cfg.setdefault("extras", {})["show"] = cur
+    return cur
+
+
 def shortcuts(cfg):
     return [{"id": s["id"], "name": s["name"]} for s in cfg["extras"].get("shortcuts", [])]
 
@@ -158,6 +182,9 @@ def clean(d, old):
             get_agenda(out["ics"])
         except Exception:
             raise ValueError("The calendar link could not be read. It must be an https link that ends in .ics")
+    raw = old.get("show")
+    if isinstance(raw, dict):
+        out["show"] = {k: raw[k] if isinstance(raw.get(k), bool) else True for k in SHOW}
     return out
 
 

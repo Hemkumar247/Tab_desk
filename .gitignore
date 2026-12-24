@@ -10,3 +10,5 @@ app/my-icons/
 TabDesk.apk
 venv/
 __pycache__/
+tabdesk.log
+mac/TabDesk.app/
