@@ -1,63 +1,116 @@
 # rewind_Android: TabDesk
 
-Turns an old Android phone or tablet (Android 4.4 and newer) into a desk tool you can carry around.
+Give your old Android phone or tablet a new job. TabDesk turns it into a small helper for your desk that you can carry around.
 
-- **Agents:** answer Claude Code and OpenCode permission requests with Allow or Deny, and pick answers to Claude's questions, from every paired computer. Shows how much of your Claude limit is used.
-- **Shortcut buttons:** run your own commands (build, test, open a project) with one tap.
-- **Now playing, weather, calendar** on the home screen, and **alerts** from your scripts.
-- **System:** CPU, memory, disk, network and the heaviest apps of each computer.
-- **Files:** send files from any device on the Wi-Fi and read them in the browser. PDF, Word, Excel and PowerPoint work.
-- **Remote:** play, pause, next, volume and lock.
-- **YouTube Music** in the browser. On old tablets it pauses when you leave the page or the screen turns off.
-- **Focus timer.**
+- **Answer Claude Code** (and OpenCode) from the tablet: tap Allow or Deny, or pick an answer.
+- **Send files** to it from any phone or computer, and read them there. PDF, Word, Excel and PowerPoint work.
+- **See your computer's load:** CPU, memory, disk, network.
+- **Control your computer:** play, pause, volume, lock, and your own shortcut buttons.
+- **Play YouTube Music** while the home screen or a dim clock is showing.
 
-## Start
-1. Clone this repo on your computer (Windows, Mac or Linux with Python 3).
-2. Download `TabDesk.apk` from this repo's **Releases** page into the same folder.
-3. Run `Setup.cmd` (Windows) or `sh setup.sh`. On Windows, open `Start TabDesk.cmd` after each restart.
-4. On the phone or tablet, open `http://ADDRESS:8765/get`, install the app, then follow **Add a computer** below.
+## What you need
 
-Setup adds its hooks to Claude Code's settings (a backup is made). `python setup.py --remove` takes them out again.
+- A computer: **Windows, Mac or Linux**.
+- An old phone or tablet with **Android 4.4 to 13**. Android 14 and newer refuse to install it.
+- Both on the **same Wi-Fi**.
 
-Tested on one Samsung Galaxy Tab 4 (Android 4.4.2) with Windows 11. Mac, Linux and other devices are untested.
+No account is needed.
 
-## Send files
-- **Phone:** open **Files** on the tablet and scan the QR code. It gives access to the files only, never to approvals.
-- **Computer:** open `http://ADDRESS:8765/files` (shown next to the QR code) and drop files on the page. The PIN is asked once per browser.
+## Step 1: Set up your computer
 
-## Make it the home screen (recommended on old devices)
-Press Home, choose **TabDesk Home**, then **Always**. It shows the clock, agents, system load, files, music and a short row of apps. To go back: Settings, Default applications, Home, clear it. The same cards are also available as normal widgets.
+### Windows
+1. **[Download TabDesk.zip](https://github.com/Hemkumar247/rewind_Android/releases/latest/download/TabDesk.zip)**
+2. Right-click it, choose **Extract All**, and extract it to a folder you will keep.
+3. Open the **TabDesk** folder and double-click **Setup.cmd**.
+   - Windows may warn about a downloaded file. Choose **More info**, **Run anyway**.
+   - If Python is missing, Setup offers to install it. Then open Setup.cmd once more.
+   - If the firewall asks, choose **Allow**.
 
-## Music on Home and on a dim clock
-- Open YouTube Music from TabDesk and play. The floating button's **Home** keeps it playing; turning the screen off stops it.
-- **Tap to dim the screen** (notification bar, floating button or Home) shows a black clock with the cover and song buttons. It follows the browser's own song notification, so pausing there pauses it here. Double tap to go back.
-- The cover and buttons need Settings, Security, **Notification access**, TabDesk. Only the browser's song is read.
+### Mac or Linux
+Open **Terminal**, paste this line and press Enter:
 
-## Broken buttons?
-- **Turn the screen on:** move or tap the tablet, plug its charger in or out, press **Wake it** on the Files page of any phone or computer, or send it a file. A new request also turns it on.
-- **Home, volume, screen off:** use the small floating button at the screen's edge. Drag it up or down to move it.
-- Both can be switched off at the bottom of the Agents screen. Watching for movement uses some battery while the screen is off.
-- Before uninstalling TabDesk, switch it off under Settings, Security, Device administrators.
+```sh
+cd ~ && curl -L -o TabDesk.zip https://github.com/Hemkumar247/rewind_Android/releases/latest/download/TabDesk.zip && python3 -m zipfile -e TabDesk.zip . && sh TabDesk/setup.sh
+```
 
-## Add a computer
-1. On the new computer open `http://ADDRESS:8765/get` of a computer that already has TabDesk, copy the line shown there and run it.
-2. On the tablet: **Agents**, **Add computer**, tap its name.
-3. Click **Allow** on the computer if both show the same number. This is needed once per computer.
+- If a Mac offers to install the "command line developer tools", accept, wait for it to finish, and paste the line again.
+- If the Mac asks about incoming connections, choose **Allow**.
 
-## Shortcuts, weather, calendar, alerts
-- Open `http://127.0.0.1:8765/settings` on the computer. Shortcuts can only be changed there; the tablet can only press them.
-- `python notify.py "Backup finished"` shows a message on the tablet. `python notify.py --run npm test` runs a command and tells you how it ended.
+A page now opens in your browser. It shows your computer's address, for example `http://192.168.1.20:8765`. Leave it open.
 
-To see the PIN again, open `http://127.0.0.1:8765/pair` on that computer. To disconnect Claude Code: `python setup.py --remove`.
+## Step 2: Install the app on your phone or tablet
 
-## Good to know
-- Both devices must be on the same Wi-Fi, and that Wi-Fi must let devices see each other. Guest and office networks often do not.
-- Requests and answers are signed, so others on the network cannot fake them, but the traffic is not encrypted. Pair and use it only on Wi-Fi you trust.
-- OpenCode requests appear while its background service runs. By default OpenCode allows most actions without asking.
-- Never share `config.json`: it holds the PIN and keys. The zip from `/get` leaves it out.
+1. Open its browser and type the address from that page with **/get** at the end, for example `http://192.168.1.20:8765/get`
+2. Tap **Download the app** and open the file.
+3. If Android blocks it, allow installs from this source (on old versions: Settings, Security, **Unknown sources**) and try again.
+
+## Step 3: Pair them
+
+1. On the tablet, open **TabDesk** and tap **Add computer**.
+2. Tap your computer's name. Both screens now show a **number**.
+3. If the numbers match, click **Allow** on the computer.
+
+Done. You do this once per computer.
+
+## Add another computer
+
+Laptop, PC or Mac, it works the same way: do **Step 1** on the new computer, then **Step 3** on the tablet. One tablet can be paired with many computers.
+
+Shortcut: open `/get` of a computer that already has TabDesk on the new one, and copy the line shown there.
+
+## Every day
+
+| I want to | Do this |
+|---|---|
+| Answer Claude Code | Tap the red card on the tablet |
+| Send a file from a phone | On the tablet open **Files**, scan the QR code |
+| Send a file from a computer | Open `http://ADDRESS:8765/files`, drop the file there. The PIN is asked once |
+| Use it as the home screen | Press Home, choose **TabDesk Home**, **Always** |
+| Play music | Tap **YouTube Music** on the TabDesk home screen |
+| Keep music on, screen dark | Tap **Dim**. Double tap to go back |
+| Add shortcut buttons, weather, calendar | On the computer open `http://127.0.0.1:8765/settings` |
+| Get a message when a job ends | In the TabDesk folder: `python notify.py --run npm test` |
+
+The song picture and buttons on the dim screen need one permission: Android's Settings, Security, **Notification access**, TabDesk.
+
+## Start it again after a restart
+
+Setup asks if TabDesk should start by itself. If you said no:
+
+- **Windows:** open **Start TabDesk.cmd**
+- **Mac or Linux:** run `sh ~/TabDesk/start.sh`
+
+## If something does not work
+
+| Problem | Try this |
+|---|---|
+| The tablet finds no computer | Check that both are on the same Wi-Fi, then tap **Type an address** and enter the address without `http://` and `:8765`. Guest and office Wi-Fi often block this |
+| Still not found on Windows | Set your Wi-Fi to **Private network** in Windows settings, and allow Python in the firewall |
+| "Nobody clicked Allow" | Open `http://127.0.0.1:8765/pair` on the computer and try again |
+| Home, power or volume button is broken | Use the small round button at the screen's edge. To wake the tablet: move it, plug in its charger, or press **Wake it** on the Files page |
+| Music stops when the screen turns off | Old Android does this. Use **Dim** instead |
+| Buttons on the phone do nothing on Linux | Install `playerctl` |
+
+## Remove it
+
+- **Computer:** run `python setup.py --remove` in the TabDesk folder (Mac and Linux: `venv/bin/python setup.py --remove`), restart, then delete the folder.
+- **Tablet:** switch TabDesk off under Settings, Security, **Device administrators**, then uninstall it.
+
+## Safety
+
+- Use it only on Wi-Fi you trust. Requests are signed, so others cannot fake them, but they are not encrypted.
+- Never share `config.json`. It holds your PIN and keys.
+- The QR code opens the files only, never your approvals.
+- Setup adds TabDesk to Claude Code's settings and keeps a backup of them.
+
+## What was tested
+
+TESTED
 
 ## Build the app
 - `app/build.sh` (Windows, Git Bash, a JDK). Put these in `build/sdk`: Google's build-tools 34 (`build-tools_r34-windows`), platform 19 (`android-19_r04`) and `r8.jar`.
 - The first build creates your own signing key in `build/`. An app signed with a different key must be uninstalled first.
 - `python app/art/make_art.py` draws the wallpaper, glass panels and icons (needs Pillow and numpy). For your own icons, put PNGs with the same names in `app/my-icons`.
+- `python app/pack.py TabDesk.zip TabDesk.apk` makes the download for the Releases page.
 
+The OpenCode part follows PhoneBox by Ersin KOC (MIT License), see NOTICE.txt.
