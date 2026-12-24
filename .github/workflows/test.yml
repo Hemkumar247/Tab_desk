@@ -1,0 +1,74 @@
+name: Test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CLAUDE_CONFIG_DIR: ${{ github.workspace }}/claude-test
+jobs:
+  computer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Make the download and unpack it like a user
+        run: python app/pack.py kit.zip && mkdir my && python -m zipfile -e kit.zip my && mkdir claude-test
+      - name: Set up (Windows)
+        if: runner.os == 'Windows'
+        run: cd my/TabDesk && python setup.py --start --autostart
+      - name: Set up (Mac, Linux)
+        if: runner.os != 'Windows'
+        run: sh my/TabDesk/setup.sh --autostart
+      - name: Use it
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then PY=python; else PY=my/TabDesk/venv/bin/python; fi
+          $PY tests/smoke.py my/TabDesk
+          grep -q PermissionRequest claude-test/settings.json
+          (cd my/TabDesk && if [ "$RUNNER_OS" = Windows ]; then python setup.py --remove; else venv/bin/python setup.py --remove; fi)
+          ! grep -q "127.0.0.1:8765" claude-test/settings.json
+  phone:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [23, 29, 33]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Start TabDesk
+        run: mkdir claude-test && sh setup.sh
+      - name: Get the app from the newest release
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern TabDesk.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.api == 33 && 'google_apis' || 'default' }}
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install TabDesk.apk
+            python tests/phone.py shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.api }}
+          path: shots

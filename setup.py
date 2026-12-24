@@ -1,5 +1,5 @@
 """Sets TabDesk up on this computer. Safe to run again. Options: --no-pip, --autostart, --no-autostart, --remove"""
-import json, os, secrets, shutil, socket, subprocess, sys, time, webbrowser
+import json, os, plistlib, secrets, shutil, socket, subprocess, sys, time, webbrowser
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -47,15 +47,33 @@ def claude_hooks(cfg, install=True):
 
 
 def autostart(on):
-    if os.name != "nt":
-        return "Start it yourself with: python3 server.py" if on else ""
-    f = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Startup/TabDesk.vbs"
+    me, script = sys.executable, str(BASE / "server.py")
+    if os.name == "nt":
+        f = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Startup/TabDesk.vbs"
+        text = f'CreateObject("WScript.Shell").Run """{quiet_python()}"" ""{script}""", 0\r\n'
+    elif sys.platform == "darwin":
+        f = Path.home() / "Library/LaunchAgents/com.tabdesk.plist"
+        text = plistlib.dumps({"Label": "com.tabdesk", "ProgramArguments": [me, script], "RunAtLoad": True}).decode()
+    else:
+        f = Path.home() / ".config/autostart/tabdesk.desktop"
+        text = f'[Desktop Entry]\nType=Application\nName=TabDesk\nExec="{me}" "{script}"\n'
     if not on:
         f.unlink(missing_ok=True)
         return "TabDesk will not start by itself."
-    pyw = Path(sys.executable).with_name("pythonw.exe")
-    f.write_text(f'CreateObject("WScript.Shell").Run """{pyw}"" ""{BASE / "server.py"}""", 0\r\n')
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text, encoding="utf-8")
     return "TabDesk will start when you sign in."
+
+
+def quiet_python():
+    """The Python that opens no window, where there is one."""
+    p = Path(sys.executable).with_name("pythonw.exe")
+    return p if os.name == "nt" and p.exists() else Path(sys.executable)
+
+
+def running():
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", 8765)) == 0
 
 
 def main():
@@ -74,14 +92,16 @@ def main():
         print(autostart(input("Start TabDesk when you sign in? (y/n) ").strip().lower().startswith("y")))
     print("OpenCode needs no setup: its requests are picked up while its background service runs.")
     if "--start" in args:
-        with socket.socket() as s:
-            running = s.connect_ex(("127.0.0.1", 8765)) == 0
-        if not running:
-            exe = Path(sys.executable).with_name("pythonw.exe") if os.name == "nt" else Path(sys.executable)
-            subprocess.Popen([str(exe), str(BASE / "server.py")], cwd=BASE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-            time.sleep(4)
+        if not running():
+            subprocess.Popen([str(quiet_python()), str(BASE / "server.py")], cwd=BASE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            for _ in range(40):
+                if running():
+                    break
+                time.sleep(.5)
+            else:
+                sys.exit("TabDesk did not start. Run server.py by hand to see why.")
         webbrowser.open("http://127.0.0.1:8765/pair")
-    print("\nReady. On the tablet: open TabDesk, tap Add computer, pick this computer, then click Allow here.")
+    print("\nReady. The next steps are on the page that opened: http://127.0.0.1:8765/pair")
 
 
 if __name__ == "__main__":

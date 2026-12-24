@@ -464,7 +464,7 @@ async def api_wake():
     return {}
 
 
-KIT = ("server.py", "link.py", "extras.py", "notify.py", "setup.py", "Setup.cmd", "setup.sh", "Start TabDesk.cmd", "README.md", "NOTICE.txt", "TabDesk.apk")
+KIT = ("server.py", "link.py", "extras.py", "notify.py", "setup.py", "Setup.cmd", "setup.sh", "start.sh", "Start TabDesk.cmd", "README.md", "NOTICE.txt", "TabDesk.apk")
 
 
 @app.get("/get")
@@ -525,7 +525,7 @@ def pair_page():
     j = link.join
     asks = f"""<div class="card" style="background:#1f5c46"><b>{html.escape(j['name'])} wants to connect</b><p>Click Allow only if it shows this number:</p><div class="clk">{j['code']}</div>
 <p><button class="no" style="margin:0" onclick="go('/api/join/no')">Refuse</button><button class="go" onclick="go('/api/join/yes')">Allow</button></p></div>""" if j and j["until"] > time.time() and j["ok"] is None else ""
-    return page("TabDesk on " + link.PC, f"""<div class="wrap">{asks}<div class="card"><b>Connect a tablet</b><p>On the tablet: tap <b>Agents</b>, <b>Add computer</b>, then <b>{html.escape(link.PC)}</b>. This page then asks you to allow it.</p>
+    return page("TabDesk on " + link.PC, f"""<div class="wrap">{asks}<div class="card"><b>Connect a phone or tablet</b><p>1. App not installed yet? Open <b>{where}/get</b> in its browser and install TabDesk.</p><p>2. Open <b>TabDesk</b> on it, tap <b>Add computer</b>, then <b>{html.escape(link.PC)}</b>.</p><p>3. This page then shows a number. Click <b>Allow</b> if both numbers match.</p>
 <p><small>PIN, only if asked: {CFG['pin']}. Address: {where}</small></p></div><div class="card"><b>Paired devices</b>{names}</div>
 <div class="card"><b>Another computer</b><p>Open <b>{where}/get</b> on it.</p></div><a class="card big" href="/files">Send files to the tablet</a><a class="card big" href="/settings">Shortcut buttons, weather, calendar</a></div>
 <script>function go(u){{var x=new XMLHttpRequest();x.open('POST',u);x.setRequestHeader('X-TabDesk','1');x.onload=function(){{location.reload()}};x.send()}}
