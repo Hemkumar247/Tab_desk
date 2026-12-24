@@ -8,6 +8,8 @@ Give your old Android phone or tablet a new job. TabDesk turns it into a small h
 - **Control your computer:** play, pause, volume, lock, and your own shortcut buttons.
 - **Play YouTube Music** while the home screen or a dim clock is showing.
 
+<img src="docs/home.jpg" width="560" alt="The TabDesk home screen, and a Claude Code request with Deny and Allow">
+
 ## What you need
 
 - A computer: **Windows, Mac or Linux**.
@@ -43,12 +45,15 @@ A page now opens in your browser. It shows your computer's address, for example 
 1. Open its browser and type the address from that page with **/get** at the end, for example `http://192.168.1.20:8765/get`
 2. Tap **Download the app** and open the file.
 3. If Android blocks it, allow installs from this source (on old versions: Settings, Security, **Unknown sources**) and try again.
+4. Newer versions say the app was made for an older Android. Tap **OK** or **Continue**.
 
 ## Step 3: Pair them
 
 1. On the tablet, open **TabDesk** and tap **Add computer**.
 2. Tap your computer's name. Both screens now show a **number**.
 3. If the numbers match, click **Allow** on the computer.
+
+<img src="docs/pair.jpg" width="760" alt="The computer and the tablet show the same number, 90. Click Allow on the computer.">
 
 Done. You do this once per computer.
 
@@ -70,6 +75,8 @@ Shortcut: open `/get` of a computer that already has TabDesk on the new one, and
 | Keep music on, screen dark | Tap **Dim**. Double tap to go back |
 | Add shortcut buttons, weather, calendar | On the computer open `http://127.0.0.1:8765/settings` |
 | Get a message when a job ends | In the TabDesk folder: `python notify.py --run npm test` |
+
+<img src="docs/files.jpg" width="460" alt="The Files page: choose or drop files, or scan the QR code with a phone">
 
 The song picture and buttons on the dim screen need one permission: Android's Settings, Security, **Notification access**, TabDesk.
 
@@ -105,7 +112,11 @@ Setup asks if TabDesk should start by itself. If you said no:
 
 ## What was tested
 
-TESTED
+- **On real devices:** a Samsung Galaxy Tab 4 (Android 4.4.2) with a Windows 11 laptop.
+- **Automatically, on every change:** setup, pairing, requests and files on Windows, Mac and Linux. The app itself is paired and used on emulators with Android 6, 10 and 13.
+- **Not tested:** the media and lock buttons on Mac and Linux, and music on newer Android versions.
+
+The pictures above come from an emulator.
 
 ## Build the app
 - `app/build.sh` (Windows, Git Bash, a JDK). Put these in `build/sdk`: Google's build-tools 34 (`build-tools_r34-windows`), platform 19 (`android-19_r04`) and `r8.jar`.

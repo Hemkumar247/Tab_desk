@@ -2,6 +2,8 @@ name: Test
 on:
   push:
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -77,3 +79,29 @@ jobs:
         with:
           name: shots-${{ matrix.api }}
           path: shots
+  download:  # follows Step 1 of the README with the published files
+    if: github.event_name != 'push' && github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir claude-test
+        shell: bash
+      - name: Windows, download and Setup.cmd
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $url = [regex]::Match((Get-Content README.md -Raw), 'https://\S+?/TabDesk\.zip').Value
+          Invoke-WebRequest $url -OutFile TabDesk.zip
+          Expand-Archive TabDesk.zip $HOME
+          cmd /c "`"$HOME\TabDesk\Setup.cmd`" < nul"
+          python tests/smoke.py $HOME/TabDesk
+      - name: Mac and Linux, the line from the README
+        if: runner.os != 'Windows'
+        run: |
+          (eval "$(grep '^cd ~ && curl' README.md)")
+          ~/TabDesk/venv/bin/python tests/smoke.py ~/TabDesk
