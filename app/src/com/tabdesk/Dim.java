@@ -84,7 +84,7 @@ public class Dim {
     /** Once a minute, and when a computer says something new. The whole picture moves a little each minute. */
     private static void draw() {
         song(); Date now = new Date(); minute = now.getMinutes(); clock.setText(DateFormat.format(DateFormat.is24HourFormat(c) ? "HH:mm" : "h:mm", now)); body.setTranslationX((minute % 5 - 2) * dp(5)); body.setTranslationY((minute / 5 % 5 - 2) * dp(7));
-        StringBuilder s = new StringBuilder(DateFormat.format("EEEE, d MMMM", now)); Intent b = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); if (b != null) s.append("\nBattery ").append(b.getIntExtra("level", 0)).append('%').append(b.getIntExtra("plugged", 0) != 0 ? ", charging" : "");
+        StringBuilder s = new StringBuilder(DateFormat.format("EEEE, d MMMM", now)); Intent b = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); if (b != null) s.append("\nBattery ").append(b.getIntExtra("level", 0)).append('%').append(power(b));
         for (Pc p : Pc.all) { String d = p.online ? HomeActivity.Cards.today(c, p, 1) : ""; if (d.length() > 0) { s.append('\n').append(d); break; } }
         int n = Pc.waiting(); if (n > 0) s.append('\n').append(n).append(n == 1 ? " request waiting" : " requests waiting"); info.setText(s);
     }
@@ -102,4 +102,6 @@ public class Dim {
     /** Dims again after half a minute. A request stays on the screen; a finished alert does not. */
     private static final Runnable faint = new Runnable() { public void run() { if (view == null || leaving) return; if (request) light(DARK); else calm(); } };
     private static void calm() { asked = 0; UI.removeCallbacks(faint); box.setVisibility(View.GONE); hint.setText("Double tap to go back"); hint.setTextColor(FAINT); light(DARK); }
+    /** Being plugged in is not the same as charging: a computer's USB port may give less than the tablet uses. */
+    static String power(Intent b) { int s = b.getIntExtra("status", 0); return b.getIntExtra("plugged", 0) == 0 ? "" : s == BatteryManager.BATTERY_STATUS_FULL ? ", full" : s == BatteryManager.BATTERY_STATUS_CHARGING ? ", charging" : ", plugged in but not charging"; }
 }

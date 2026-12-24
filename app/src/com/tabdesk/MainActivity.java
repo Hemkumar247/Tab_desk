@@ -18,7 +18,7 @@ public class MainActivity extends Activity {
     } };
     private void tablet() {
         ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo(); ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m); Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); boolean plugged = b != null && b.getIntExtra("plugged", 0) != 0;
-        if (self != null && b != null) self.setText("This tablet: battery " + b.getIntExtra("level", 0) + "%" + (plugged ? " (plugged in)" : "") + ", memory " + (100 - 100 * m.availMem / Math.max(1, m.totalMem)) + "% used");
+        if (self != null && b != null) self.setText("This tablet: battery " + b.getIntExtra("level", 0) + "%" + Dim.power(b) + ", memory " + (100 - 100 * m.availMem / Math.max(1, m.totalMem)) + "% used");
         if (plugged && stay()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
     private boolean stay() { return getSharedPreferences("focus", 0).getBoolean("stay", false); }
