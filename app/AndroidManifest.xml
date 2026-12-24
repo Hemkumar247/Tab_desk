@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.tabdesk" android:versionCode="11" android:versionName="3.3">
+  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.GET_TASKS"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <application android:label="TabDesk" android:icon="@drawable/ic_app" android:allowBackup="false" android:theme="@style/App">
+    <activity android:name=".MainActivity" android:launchMode="singleTask" android:configChanges="orientation|screenSize">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <activity android:name=".HomeActivity" android:label="TabDesk Home" android:launchMode="singleTask" android:stateNotNeeded="true" android:configChanges="orientation|screenSize">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+    </activity>
+    <activity android:name=".OpenActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@style/Clear"/>
+    <service android:name=".LinkService" android:exported="false"/>
+    <receiver android:name=".Boot"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
+    <receiver android:name=".Widgets$Agents" android:label="TabDesk Agents"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_agents"/></receiver>
+    <receiver android:name=".Widgets$Files" android:label="TabDesk Files"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_files"/></receiver>
+    <receiver android:name=".Widgets$Music" android:label="TabDesk Music"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_music"/></receiver>
+    <receiver android:name=".Widgets$Sys" android:label="TabDesk System"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_system"/></receiver>
+    <receiver android:name=".Widgets$Clock" android:label="TabDesk Clock"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_clock"/></receiver>
+    <receiver android:name=".Lock" android:label="TabDesk screen lock" android:permission="android.permission.BIND_DEVICE_ADMIN"><meta-data android:name="android.app.device_admin" android:resource="@xml/admin"/><intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED"/></intent-filter></receiver>
+    <receiver android:name=".Lock$Now" android:exported="false"/>
+    <receiver android:name=".Dim$Now" android:exported="false"/>
+    <service android:name=".Song" android:label="TabDesk song on the dim screen" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter></service>
+    <receiver android:name=".FocusDone" android:exported="false"/>
+  </application>
+</manifest>

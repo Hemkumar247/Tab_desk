@@ -1,0 +1,12 @@
+# private: PIN, keys, paired devices, files you sent
+config.json
+files/
+# the signing key and the Android SDK
+build/
+*.keystore
+*.idsig
+# your own icons and the app built with them (the public app is on the Releases page)
+app/my-icons/
+TabDesk.apk
+venv/
+__pycache__/
